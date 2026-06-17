@@ -13,9 +13,15 @@ model = genai.GenerativeModel("gemini-2.5-flash")
 
 app = FastAPI()
 
+from fastapi.middleware.cors import CORSMiddleware
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[
+        "http://localhost:8080",
+        "http://localhost:5173",
+        "https://giiavaquantazone.vercel.app",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -56,4 +62,22 @@ async def chat(req: ChatRequest):
 
     return {
         "reply": response.text
+    }
+
+
+import requests
+
+
+MAKE_WEBHOOK_URL = "https://hook.eu1.make.com/et9plm1q83xdgq1b0we7oqn6adszlvaa"
+
+@app.post("/lead")
+async def create_lead(data: dict):
+    requests.post(
+        MAKE_WEBHOOK_URL,
+        json=data
+    )
+
+    return {
+        "success": True,
+        "message": "Lead sent successfully"
     }
